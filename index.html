@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise 💝</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&family=Dancing+Script:wght@700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff00cc; --secondary: #3333ff; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #050505; color: white; display: flex; justify-content: center; align-items: center; overflow: hidden; font-family: 'Poppins', sans-serif; }
+        .container { text-align: center; z-index: 100; }
+        h1 { font-family: 'Dancing Script', cursive; font-size: clamp(2rem, 8vw, 3.5rem); background: linear-gradient(to right, #ff00cc, #3333ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .start-btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); border: none; padding: 15px 40px; color: white; border-radius: 50px; font-size: 1.1rem; cursor: pointer; font-weight: 600; box-shadow: 0 10px 30px rgba(255, 0, 204, 0.4); }
+        #timer { display: none; font-size: clamp(5rem, 20vw, 8rem); font-family: 'Pacifico'; color: var(--primary); position: absolute; z-index: 200; text-shadow: 0 0 30px var(--primary); }
+        .balloon-stage { display: none; width: 100%; height: 100%; position: absolute; z-index: 150; }
+        .balloon {
+            position: absolute; width: 85px; height: 110px; border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+            cursor: pointer; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.6), transparent 40%), radial-gradient(circle at 50% 50%, var(--c), #000);
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.4), 0 10px 20px rgba(0,0,0,0.5);
+            animation: float 5s ease-in-out infinite;
+        }
+        .balloon::after { content: ''; position: absolute; bottom: -40px; left: 42px; width: 1px; height: 40px; background: rgba(255,255,255,0.2); }
+        .word-popup { position: fixed; font-family: 'Pacifico', cursive; font-size: clamp(2.5rem, 12vw, 5rem); color: #fff; text-shadow: 0 0 25px var(--primary); z-index: 300; pointer-events: none; transform: scale(0); opacity: 0; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); width: 100%; text-align: center; }
+        .word-popup.show { transform: scale(1); opacity: 1; }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-30px) rotate(2deg); } }
+        #scratch-container { display: none; position: relative; width: 310px; height: 470px; z-index: 100; }
+        #scratch-canvas { position: absolute; border-radius: 20px; z-index: 2; cursor: crosshair; touch-action: none; }
+        .wish-card { position: absolute; width: 100%; height: 100%; background: rgba(255,255,255,0.1); backdrop-filter: blur(25px); border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: 40px 20px; box-sizing: border-box; }
+        #typewriter { font-family: 'Dancing Script', cursive; font-size: 1.5rem; color: #fff; display: flex; align-items: center; justify-content: center; }
+        .heart { position: fixed; top: -10vh; opacity: 0.2; animation: fall linear infinite; z-index: 50; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <audio id="bdayMusic" loop>
+        <source src="https://files.catbox.moe/sav8jr.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="container" id="initial-screen">
+        <h1>A Special Gift 🎁</h1>
+        <button class="start-btn" onclick="startFlow()">Tap to Open ✨</button>
+    </div>
+
+    <div id="timer"></div>
+    <div id="word-display" class="word-popup"></div>
+
+    <div class="balloon-stage" id="balloon-stage">
+        <p style="text-align:center; color: #888; margin-top: 20px;">Pop the balloons! 🎈</p>
+    </div>
+
+    <div id="scratch-container">
+        <div class="wish-card">
+            <h2 style="font-family: 'Pacifico';">Happy Birthday!</h2>
+            <div id="typewriter"></div>
+            <div style="font-size: 2rem;">🎂🎁🎉</div>
+        </div>
+        <canvas id="scratch-canvas" width="310" height="470"></canvas>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        const sentence = ["YOU", "ARE", "A", "CUTIEPIE!"];
+        const colors = ["#FF1493", "#7000FF", "#00D4FF", "#FFD700"];
+        let currentWordIndex = 0;
+        let poppedCount = 0;
+
+        function startFlow() {
+            const music = document.getElementById('bdayMusic');
+            music.play();
+            document.getElementById('initial-screen').style.display = 'none';
+            const timerEl = document.getElementById('timer');
+            timerEl.style.display = 'block';
+            let count = 3;
+            timerEl.innerText = count;
+            const interval = setInterval(() => {
+                count--;
+                if(count > 0) { timerEl.innerText = count; } 
+                else { clearInterval(interval); timerEl.style.display = 'none'; showBalloons(); }
+            }, 1000);
+        }
+
+        function showBalloons() {
+            const stage = document.getElementById('balloon-stage');
+            stage.style.display = 'block';
+            for(let i=0; i<4; i++) {
+                const b = document.createElement('div');
+                b.className = 'balloon';
+                b.style.setProperty('--c', colors[i]);
+                b.style.left = (10 + (i * 22)) + '%';
+                b.style.top = (35 + (Math.random() * 20)) + '%';
+                b.onclick = function() {
+                    this.style.display = "none";
+                    confetti({ particleCount: 50, spread: 60, origin: { x: (10 + (i * 22))/100, y: 0.6 } });
+                    const display = document.getElementById('word-display');
+                    display.innerText = sentence[currentWordIndex];
+                    display.classList.add('show');
+                    currentWordIndex++;
+                    setTimeout(() => {
+                        display.classList.remove('show');
+                        poppedCount++;
+                        if(poppedCount === 4) setTimeout(showScratch, 800);
+                    }, 1000);
+                };
+                stage.appendChild(b);
+            }
+        }
+
+        function showScratch() {
+            document.getElementById('balloon-stage').style.display = 'none';
+            document.getElementById('scratch-container').style.display = 'block';
+            initScratch();
+            startHearts();
+        }
+
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false, isRevealed = false;
+
+        function initScratch() {
+            ctx.fillStyle = '#333';
+            ctx.fillRect(0, 0, 310, 470);
+            ctx.fillStyle = "white";
+            ctx.font = "20px Poppins";
+            ctx.textAlign = "center";
+            ctx.fillText("Scratch your surprise ✨", 155, 235);
+        }
+
+        function handleScratch(e) {
+            if (!isDrawing || isRevealed) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || (e.touches && e.touches[0].clientX)) - rect.left;
+            const y = (e.clientY || (e.touches && e.touches[0].clientY)) - rect.top;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2); ctx.fill();
+            checkPercent();
+        }
+
+        function checkPercent() {
+            const data = ctx.getImageData(0,0,310,470).data;
+            let trans = 0;
+            for(let i=3; i<data.length; i+=4) if(data[i] === 0) trans++;
+            if((trans / (310*470)) > 0.5) {
+                isRevealed = true;
+                canvas.style.opacity = '0';
+                setTimeout(() => { canvas.style.display='none'; startTyping(); }, 500);
+            }
+        }
+
+        function startTyping() {
+            const txt = "To a wonderful soul: May your special day be as bright as your smile. You deserve all the happiness in the world. ❤️✨";
+            let i = 0;
+            function type() {
+                if (i < txt.length) {
+                    document.getElementById("typewriter").innerHTML += txt.charAt(i);
+                    i++; setTimeout(type, 50);
+                } else {
+                    setInterval(() => confetti({particleCount:2, spread: 60, origin:{y:0.8}}), 500);
+                }
+            }
+            type();
+        }
+
+        function startHearts() {
+            setInterval(() => {
+                const h = document.createElement('div');
+                h.className = 'heart'; h.innerHTML = '💝';
+                h.style.left = Math.random() * 100 + 'vw';
+                h.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 6000);
+            }, 500);
+        }
+
+        canvas.addEventListener('mousedown', () => isDrawing = true);
+        window.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mousemove', handleScratch);
+        canvas.addEventListener('touchstart', () => isDrawing = true);
+        canvas.addEventListener('touchmove', (e) => { handleScratch(e); e.preventDefault(); });
+    </script>
+</body>
+</html>
